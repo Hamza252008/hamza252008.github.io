@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>بنك الأسئلة · العلوم الحياتية · حمزة طافش</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --accent2: #c084fc;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 700px; margin: 0 auto; }
+    .header { text-align: center; padding: 20px 0 16px; }
+    .header h1 {
+      font-size: clamp(22px, 6vw, 34px);
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .header .author { color: var(--accent2); font-size: 14px; font-weight: 700; }
+    .header .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .stats { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .stat {
+      flex: 1; min-width: 70px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat .num { font-size: 24px; font-weight: 900; display: block; }
+    .stat .num.blue { color: #38bdf8; }
+    .stat .num.green { color: var(--green); }
+    .stat .num.red { color: var(--red); }
+    .stat .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 20px; font-size: 11px; cursor: pointer;
+      transition: .2s; font-weight: 600;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--accent2); }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab .cnt { background: rgba(0,0,0,.2); padding: 1px 6px; border-radius: 10px; font-size: 10px; margin-right: 4px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn {
+      flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px; border-radius: 12px; cursor: pointer; font-size: 12px; font-weight: 700;
+      transition: .2s; text-align: center;
+    }
+    .btn.active { background: rgba(129,140,248,.15); border-color: var(--accent); color: var(--accent); }
+    .progress-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
+    .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .progress-info span { font-size: 12px; color: var(--muted); }
+    .progress-bar { height: 6px; background: #334155; border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #818cf8, #c084fc); border-radius: 10px; transition: width .3s; }
+    .q-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .q-nav span { font-size: 12px; color: var(--muted); }
+    .nav-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: .2s;
+    }
+    .nav-btn:hover { border-color: var(--accent); }
+    .nav-btn:disabled { opacity: .3; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; margin-bottom: 16px;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .q-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-weight: 900; font-size: 14px;
+      min-width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .q-tag {
+      background: rgba(129,140,248,.1); border: 1px solid rgba(129,140,248,.3);
+      color: var(--accent); font-size: 10px; padding: 2px 8px; border-radius: 10px;
+      display: inline-block; margin-bottom: 6px;
+    }
+    .q-text { font-size: clamp(14px, 3.5vw, 16px); font-weight: 600; line-height: 1.7; }
+    .options { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      background: #0f172a; border: 2px solid rgba(255,255,255,.08); color: var(--text);
+      padding: 14px 18px; border-radius: 14px; cursor: pointer; text-align: right;
+      font-size: clamp(13px, 3vw, 15px); font-weight: 500; line-height: 1.5;
+      transition: .25s; display: flex; align-items: center; gap: 12px; width: 100%;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); transform: translateX(-3px); }
+    .opt-letter {
+      background: #1e293b; color: var(--accent); font-weight: 900; font-size: 14px;
+      width: 32px; height: 32px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .opt-text { flex: 1; }
+    .opt.correct { border-color: var(--green); background: rgba(74,222,128,.1); }
+    .opt.correct .opt-letter { background: var(--green); color: #000; border-color: var(--green); }
+    .opt.wrong { border-color: var(--red); background: rgba(248,113,113,.1); }
+    .opt.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+    .opt:disabled { cursor: default; }
+    .result {
+      padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 600;
+      display: none; align-items: flex-start; gap: 12px; margin-bottom: 16px;
+    }
+    .result.show-c { display: flex; background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.4); }
+    .result.show-w { display: flex; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.35); }
+    .result .icon { font-size: 22px; flex-shrink: 0; }
+    .result .title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .show-c .title { color: var(--green); }
+    .show-w .title { color: var(--red); }
+    .result .explain { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
+    .next-btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: #fff; font-size: 15px; font-weight: 800; padding: 14px;
+      border-radius: 14px; cursor: pointer; display: none; transition: .2s;
+    }
+    .next-btn.show { display: block; }
+    .skip-btn {
+      display: block; width: 100%; text-align: center; background: transparent;
+      border: 1px solid rgba(255,255,255,.1); color: var(--muted);
+      padding: 8px; border-radius: 20px; cursor: pointer; font-size: 12px; margin-bottom: 8px;
+    }
+    .score-screen { display: none; text-align: center; padding: 40px 20px; }
+    .score-screen.show { display: block; }
+    .score-icon { font-size: 60px; margin-bottom: 16px; }
+    .score-title { font-size: 24px; color: var(--accent); font-weight: 900; margin-bottom: 8px; }
+    .score-big { font-size: 56px; font-weight: 900; color: #fff; margin: 16px 0; }
+    .score-big span { color: var(--accent2); }
+    .score-msg { font-size: 16px; color: var(--muted); margin-bottom: 24px; }
+    .restart-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: #fff; font-size: 16px; font-weight: 800;
+      padding: 16px 40px; border-radius: 50px; cursor: pointer;
+    }
+    @media (max-width: 480px) {
+      .header h1 { font-size: 20px; }
+      .opt { padding: 12px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="header">
+    <h1>📚 بنك الأسئلة</h1>
+    <div class="author">إعداد: حمزة طافش (بمساعدة ملزمة أ.زاهر)</div>
+    <div class="desc">العلوم الحياتية · الصف الثاني عشر · 2025-2026</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="num blue" id="sTotal">0</span><span class="lbl">المحاولات</span></div>
+    <div class="stat"><span class="num green" id="sCorrect">0</span><span class="lbl">✓ صحيح</span></div>
+    <div class="stat"><span class="num red" id="sWrong">0</span><span class="lbl">✗ خطأ</span></div>
+    <div class="stat"><span class="num blue" id="sPct">0%</span><span class="lbl">النسبة</span></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="row">
+    <button class="btn active" id="btnSeq" onclick="setMode('seq')">📖 ترتيبي</button>
+    <button class="btn" id="btnRnd" onclick="setMode('rnd')">🔀 عشوائي</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info"><span id="progLabel">0 / 0</span><span id="progPct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="q-nav">
+    <span id="qCounter">السؤال 1</span>
+    <div>
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()" disabled>→ السابق</button>
+      <button class="nav-btn" id="nextTopBtn" onclick="nextQ()">التالي ←</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="q-num" id="qNum">1</div>
+      <div>
+        <div class="q-tag" id="qTag"></div>
+        <div class="q-text" id="qText"></div>
+      </div>
+    </div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="result" id="result">
+    <span class="icon" id="rIcon"></span>
+    <div>
+      <div class="title" id="rTitle"></div>
+      <div class="explain" id="rExpl"></div>
+    </div>
+  </div>
+
+  <button class="skip-btn" onclick="skipQ()">⏭ تخطي هذا السؤال</button>
+  <button class="next-btn" id="nextMain" onclick="nextQ()">السؤال التالي ←</button>
+</div>
+
+<div class="score-screen" id="scoreScreen">
+  <div class="score-icon">🏆</div>
+  <div class="score-title">أحسنت! انتهيت من الأسئلة</div>
+  <div class="score-big" id="scoreBig">0<span>/0</span></div>
+  <div class="score-msg" id="scoreMsg"></div>
+  <button class="restart-btn" onclick="restart()">🔄 إعادة المحاولة</button>
+</div>
+
+<script>
+const Q = [
+  {"n":1,"s":"البناء الضوئي","q":"ما مصدر الزيادة في كتلة النبات الحية؟","o":{"أ":"الماء وثاني أكسيد الكربون","ب":"الماء وسكر الجلوكوز","ج":"االمالح واألسمدة التي يتم امتصاصها من التربة","د":"ثاني أكسيد الكربون"},"a":"د"},
+  {"n":2,"s":"البناء الضوئي","q":"ما مصير اإللكترونات التي تغادر النظام الضوئي الثاني؟","o":{"أ":"تعود إلى النظام الضوئي الذي انطلقت منه","ب":"تلزم إلنتاج ATP فقط","ج":"تحلل الماء","د":"تستخدم لتحويل NADP+ الى NADPH"},"a":"د"},
+  {"n":3,"s":"البناء الضوئي","q":"يقع الضوء األحمر واألزرق واألخضر ضمن الطيف المرئي أي منهم يمتلك طاقة أعلى:","o":{"أ":"األحمر","ب":"األزرق","ج":"األخضر","د":"جميعهم لديهم طاقة متساوية"},"a":"ب"},
+  {"n":4,"s":"البناء الضوئي","q":"ما الهيكل الكربوني األول والناتج عن عملية البناء الضوئي؟","o":{"أ":"النشا","ب":"سيليوز","ج":"غلوكوز","د":"غليسر الدهايد"},"a":"د"},
+  {"n":5,"s":"البناء الضوئي","q":"تنتج خاليا النبات غليسر الدهايد احادي الفوسفات في:","o":{"أ":"الثايالكويد","ب":"حشوة المايتوكندريا","ج":"ستروما البالستيدة","د":"السيتوسول"},"a":"ج"},
+  {"n":6,"s":"البناء الضوئي","q":"ما الموجات الضوئية التي تمتصها أصباغ كلوروفيل a و b والكاروتين؟","o":{"أ":"الحمراء والخضراء بكميات كبيرة وتعكس األزرق","ب":"الحمراء والزرقاء بكميات كبيرة وتعكس األخضر","ج":"الحمراء وفوق البنفسجية بكميات كبيرة وتعكس األخضر","د":"الخضراء والزرقاء بكميات كبيرة وتعكس األحمر."},"a":"ب"},
+  {"n":7,"s":"البناء الضوئي","q":"أي الموجات الضوئية اآلتية لا تمتصها الجزيئات الصبغية؟","o":{"أ":"الحمراء","ب":"الزرقاء","ج":"الصفراء","د":"الخضراء"},"a":"د"},
+  {"n":8,"s":"البناء الضوئي","q":"يتكون مركز التفاعل في النظام الضوئي األول والثاني في البالستيدات الخضراء من:","o":{"أ":"جزيئان من كلوروفيل b ومستقبل الكتروني أولي","ب":"جزئ كلوروفيل a ومستقبل الكتروني أولي","ج":"جزيئان من كلوروفيل a ومستقبل الكترونات أولي","د":"جزئ من كلوروفيل a,b ومستقبل الكتروني أولي"},"a":"ج"},
+  {"n":9,"s":"البناء الضوئي","q":"ما الذي يعوض اإللكترونات التي يفقدها النظام الضوئي االول في العمليات الالحلقية للبناء الضوئي؟","o":{"أ":"تحلل الماء","ب":"السيتوكرومات","ج":"النظام الضوئي الثاني","د":"NADP"},"a":"ج"},
+  {"n":10,"s":"البناء الضوئي","q":"أي من التالية من نواتج التفاعالت الضوئية للمسار اإللكتروني الحلقي في عملية البناء الضوئي؟","o":{"أ":"ATP + NADPH","ب":"ATP فقط","ج":"NADPH فقط","د":"NADPH"},"a":"ب"},
+  {"n":11,"s":"البناء الضوئي","q":"إذا علمت أن كمية األكسجين الناتجة عن البناء الضوئي 24 جزيء، ما كمية NADPH المستخدمة؟","o":{"أ":"84","ب":"72","ج":"48","د":"36"},"a":"ج"},
+  {"n":12,"s":"البناء الضوئي","q":"ما الجزء القادر على إطالق الكترونات منشطة في النظام الضوئي تنتجه المتصاص الطاقة الضوئية؟","o":{"أ":"مركز التفاعل","ب":"مستقبل الكترونات أولي","ج":"جزيئا الكلوروفيل","د":"انواع مختلفة من الصبغات"},"a":"أ"},
+  {"n":13,"s":"البناء الضوئي","q":"بماذا يتم فصل جزيئات الماء في ثيالكويد النظام الضوئي الثاني في التفاعالت الضوئية؟","o":{"أ":"بروتين خاص","ب":"بروتين ناقل","ج":"أنزيم خاص","د":"مستقبل بروتيني"},"a":"ج"},
+  {"n":14,"s":"البناء الضوئي","q":"أي المركبات األتية هو أول مركب كربوهيدراتي ثابت تنتجه النباتات؟","o":{"أ":"الغلوكوز","ب":"غليسر الدهايد ثالثي الفوسفات","ج":"غلسر الدهايد ثنائي الفوسفات","د":"غلسر الدهايد أحادي الفوسفات"},"a":"د"},
+  {"n":15,"s":"البناء الضوئي","q":"كم عدد ذرات الكربون في (الاسيتلدهايد، وحمض غلسرين ثنائي الفوسفات) حسب التسلسل؟","o":{"أ":"(3,2)","ب":"(3,3)","ج":"(2,3)","د":"(2,2)"},"a":"أ"},
+  {"n":16,"s":"البناء الضوئي","q":"أي من اآلتي يعد من نواتج التفاعالت الضوئية للمسار اإللكتروني الحلقي في عملية البناء الضوئي؟","o":{"أ":"ATP","ب":"NADPH + ATP","ج":"NADPH + ATP","د":"NADPH"},"a":"أ"},
+  {"n":17,"s":"البناء الضوئي","q":"ما عدد جزيئات CO2 التي تم تثبيتها عند استهالك ATP 18 في مرحلة االختزال من حلقة كالفن؟","o":{"أ":"27","ب":"2","ج":"9","د":"6"},"a":"د"},
+  {"n":18,"s":"البناء الضوئي","q":"ما المركب العضوي الذي تبدأ به حلقة كالفن؟","o":{"أ":"رايبولوز احادي الفوسفات","ب":"حمض غلسرين احادي الفوسفات","ج":"رايبولوز ثنائي الفوسفات","د":"ثاني أكسيد الكربون"},"a":"ج"},
+  {"n":19,"s":"البناء الضوئي","q":"أي العبارات األتية صحيحة بالنسبة لحلقة كالفن؟","o":{"أ":"تحتاج للضوء و CO2","ب":"تحدث في الستروما","ج":"تحتاج ATP و NADP+","د":"ناتجها النهائي غلوكوز"},"a":"ب"},
+  {"n":20,"s":"البناء الضوئي","q":"تلعب السيتوكرومات دورا مهما في نقل اإللكترونات ضمن مستويات طاقة مختلفة فما تركيبها؟","o":{"أ":"سترويدات تحتوي على ذرة هيدروجين","ب":"سترويدات تحتوي على ذرة حديد","ج":"بروتينات تحتوي على ذرة هيدروجين","د":"بروتينات تحتوي على ذرة حديد"},"a":"د"},
+  {"n":21,"s":"البناء الضوئي","q":"أي المركبات األتية يدخل في تركيب جزيء حامل الطاقة ATP؟","o":{"أ":"سكر الرايبوز","ب":"ثالث مجموعات فوسفات","ج":"أدنين","د":"غوانين"},"a":"ج"},
+  {"n":22,"s":"البناء الضوئي","q":"تؤثر مادة السياند السامة على عمل السيتوكرومات فما األثر الذي تتسببه؟","o":{"أ":"توقف انتاج NADPH","ب":"منع انتاج الـ CO2","ج":"توقف تحلل الماء","د":"توقف نقل اإللكترونات"},"a":"د"},
+  {"n":23,"s":"البناء الضوئي","q":"ماذا يحتاج اختزال 12 جزيء من حمض غلسرين ثنائي الفوسفات في حلقة كالفن؟","o":{"أ":"12 NADH","ب":"12 NADPH","ج":"12 ATP","د":"12 NADPH و 12 ATP"},"a":"د"},
+  {"n":24,"s":"البناء الضوئي","q":"كم عدد جزيئات NADPH الناتجة من تحلل 4 جزيئات من الماء في التفاعالت الضوئية في المسار الالحلقي؟","o":{"أ":"16","ب":"8","ج":"4","د":"2"},"a":"أ"},
+  {"n":25,"s":"البناء الضوئي","q":"إذا كان الناتج النهائي لحلقة كالفن هو 4 جزيئات G3P فأي العبارات الناتجة صحيحة؟","o":{"أ":"تم استهالك 6 جزيئات من NADPH","ب":"تم انتاج 36 جزئ من ATP","ج":"تم تثبيت 12 جزئ CO2","د":"عدد جزيئات الغلوكوز والممكن تصنيعها 4"},"a":"أ"},
+  {"n":26,"s":"البناء الضوئي","q":"على أي من اآلتية تؤثر مادة DNP والتي تعطى للمرضي الذين يعانون من بدانة مفرطة؟","o":{"أ":"تحلل جزئيات الماء","ب":"تدفق البروتونات","ج":"NADH","د":"DNA"},"a":"ب"},
+  {"n":27,"s":"البناء الضوئي","q":"إذا كان الناتج النهائي لحلقة كالفن 4 جزيئات G3P فأي العبارات اآلتية صحيحة؟","o":{"أ":"تم استهالك 6 جزيئات من NADPH","ب":"تم إنتاج 27 جزيء من ATP","ج":"عدد جزيئات الغلوكوز الممكن تصنيعها جزيئين","د":"تم تثبيت 6 جزيئات CO2"},"a":"ج"},
+  {"n":28,"s":"البناء الضوئي","q":"الشكل المجاور يبين جزءا من حلقة كالفن، اذا تم استخدام 12 جزئيا من (س) فان عدد جزئيات ATP غير المباشرة الناتجة من مرحلة حلقة كربس:","o":{"أ":"36","ب":"66","ج":"108","د":"44"},"a":"أ"},
+  {"n":29,"s":"البناء الضوئي","q":"إذا علمت بأنه تم شطر 12 جزئيا من الماء خالل التفاعالت الضوئية الالحلقية في البناء الضوئي؛ فما هو عدد جزئيات ATP المستخدمة خالل مرحلة االختزال في حلقة كالفن؟","o":{"أ":"18","ب":"12","ج":"9","د":"6"},"a":"ج"},
+  {"n":30,"s":"البناء الضوئي","q":"أي التالية تدل على إختزال NADP+ الى NADPH في المسار الالحلقي من البناء الضوئي؟","o":{"أ":"النظام الضوئي الثاني","ب":"النظام الضوئي األول","ج":"الماء","د":"السيتوكرومات"},"a":"ب"},
+  {"n":31,"s":"البناء الضوئي","q":"ما عدد جزئيات رايبولوز ثنائي الفوسفات التي سيتم إعادة تصنيعها في حلقة كالفن إذا تم استهالك NADPH 18؟","o":{"أ":"15","ب":"12","ج":"9","د":"6"},"a":"د"},
+  {"n":32,"s":"البناء الضوئي","q":"أي العبارات التالية تدل على االختالف في التفاعالت الضوئية عن الالضوئية؟","o":{"أ":"تحدثان في الستروما حيث يتم انتاج NADPH و ATP","ب":"تحدثان في غشاء الثاالكويدات حيث يتم استهالك ال ATP","ج":"تحدث الالضوئية في الستروما بينما الضوئية في اغشة الثايالكويد","د":"تحدثان في الستروما منتجة غاز CO2"},"a":"ج"},
+  {"n":33,"s":"البناء الضوئي","q":"من نواتج التفاعالت الضوئية في عملية البناء الضوئي؟","o":{"أ":"جلوكوز و NADPH و ATP","ب":"ATP, NADH","ج":"وجلوكوز ATP","د":"NADPH, ATP"},"a":"د"},
+  {"n":34,"s":"البناء الضوئي","q":"كم عدد ذرات الكربون لمركب ريبولوز ثنائي الفوسفات الذي نبدأ به حلقة كالفن؟","o":{"أ":"1","ب":"2","ج":"5","د":"3"},"a":"ج"},
+  {"n":35,"s":"البناء الضوئي","q":"خالل مرحلة تصنيع حامالت الطاقة في عملية البناء الضوئي ما هو اتجاه نقل البروتونات H+ عبر أنزيم بناء الـ ATP؟","o":{"أ":"الستروما ثم حيز الثايالكويد","ب":"حيز الثايالكويد ثم الستروما","ج":"الحشوة ثم الحيز بين الغشائين للميتاكوندريا","د":"الحيز بين الغشائين للميتاكوندريا ثم الحشوة"},"a":"ب"},
+  {"n":36,"s":"البناء الضوئي","q":"ما مصدر األكسجين الناتج عن عملية البناء الضوئي؟","o":{"أ":"H2O","ب":"CO2","ج":"الغلوكوز","د":"G3P"},"a":"أ"},
+  {"n":37,"s":"البناء الضوئي","q":"اذا تم تثبيت 12 جزيئا من CO2 في المرحلة األولى من حلقة كالفن كم عدد جزيئات حمض غلسرين أحادي الفوسفات الناتج؟","o":{"أ":"24","ب":"18","ج":"12","د":"2"},"a":"أ"},
+  {"n":38,"s":"البناء الضوئي","q":"علل/ يكون جزء كلوروفيل a في مركز التفاعل قادرا على إطالق إلكترونات منشطة بسبب:","o":{"أ":"التعرض المباشر للضوء","ب":"ارتباطهما ببروتينات وظيفية","ج":"وجود مستقبل الكتروني أولي","د":"طاقتهما العالية"},"a":"ب"},
+  {"n":39,"s":"البناء الضوئي","q":"في التفاعالت الضوئية ينتج 12 جزيء أكسجين، عدد البروتونات H+ الالزمة الختزال NADP+","o":{"أ":"48","ب":"36","ج":"24","د":"12"},"a":"ج"},
+  {"n":40,"s":"البناء الضوئي","q":"المركب الذي يمثل الهيكل الكربوني لكل المركبات العضوية؟","o":{"أ":"CO2","ب":"رايبولوز ثنائي الفوسفات","ج":"غلسر الدهايد احادي الفوسفات","د":"الجلوكوز"},"a":"ج"},
+  {"n":41,"s":"البناء الضوئي","q":"أي من المركبات التالية يسهم في تثبيت ثاني أكسيد الكربون في التفاعالت الالضوئية؟","o":{"أ":"الماء","ب":"NADPH","ج":"ADP","د":"حمض البيروفت"},"a":"ب"},
+  {"n":42,"s":"البناء الضوئي","q":"في ثايالكويدات النظام الضوئي نتج من تحلل الماء 48 الكترون، كم عدد جزيئات ثاني أكسيد الكربون التي تم تثبيتها في التفاعالت الالضوئية؟","o":{"أ":"48","ب":"36","ج":"24","د":"12"},"a":"د"},
+  {"n":43,"s":"البناء الضوئي","q":"اين تتكون جزيئات G3P في الخاليا الحية؟","o":{"أ":"الستروما والغرانا","ب":"السايتسول والغرانا","ج":"الثايالكويد والسيتوسول","د":"الستروما والسايتوسول"},"a":"د"},
+  {"n":44,"s":"البناء الضوئي","q":"إلى أي جزء من اجزاء البالستيدة يشير السهم في الشكل المرافق؟","o":{"أ":"ثايالكويد","ب":"الغشاء الداخلي","ج":"الستروما","د":"حيز بين الغشائين"},"a":"أ"},
+  {"n":45,"s":"البناء الضوئي","q":"اي أجزاء البالستيدات تحتوي صبغة الكلوروفيل؟","o":{"أ":"غشاء البالستيدة","ب":"الحيز بين الغشائي","ج":"الستروما","د":"الثايالكويد"},"a":"د"},
+  {"n":46,"s":"البناء الضوئي","q":"ما أهمية تحلل الماء في التفاعالت الضوئية؟","o":{"أ":"انتاج األكسجين","ب":"انتاج الطاقة","ج":"تعويض مركز النظام الضوئي الثاني باإللكترونات","د":"تنشيط إنزيم بناء ال ATP"},"a":"ج"},
+  {"n":47,"s":"البناء الضوئي","q":"ما الذي يحدث أثناء عملية بناء ATP في التفاعالت الضوئية؟","o":{"أ":"اندفاع ايونات H+ من تجويف الثايالكويد الى الستروما عبر انزيم بناء ال ATP","ب":"اندفاع ايونات H+ من الحيز بين الغشائي الى الستروما عبر انزيم بناء ATP","ج":"اندفاع ايونات H+ من الحشوة الى الحيز بين الغشائي عبر انزيم بناء ATP","د":"اندفاع ايونات H+ من الحيز بين الغشائي الى الحشوة عبر انزيم بناء ال ATP"},"a":"أ"},
+  {"n":48,"s":"البناء الضوئي","q":"ما مسار اإللكترونات في سلسلة نقل اإللكترون إلنتاج ATP؟","o":{"أ":"داخل الحشوة، ثم الحيز بين الغشائي، ثم انزيم بناء ATP ثم داخل الحشوة","ب":"داخل الحشوة، ثم الحيز بين الغشائي، ثم انزيم بناء ATP، ثم الغشاء الخارجي","ج":"الحيز بين الغشائي داخل الحشوة، ثم انزيم بناء ATP، ثم الغشاء الخارجي","د":"الحيز بين الغشائي، ثم داخل الحشوة انزيم بناء ATP، ثم الحيز بين الغشائي"},"a":"أ"},
+  {"n":49,"s":"البناء الضوئي","q":"ما مصدر تعويض االلكترونات المهيجة في مركز تفاعل النظام الضوئي الثاني؟","o":{"أ":"تحلل الماء","ب":"النظام الضوئي االول","ج":"تحلل NADPH","د":"تحلل ATP"},"a":"أ"},
+  {"n":50,"s":"البناء الضوئي","q":"أي التفاعالت االتية يتم خاللها إنتاج NADPH؟","o":{"أ":"التفاعالت الضوئية الحلقية","ب":"تفاعالت حلقة كالفن","ج":"التفاعالت الضوئية الالحلقية","د":"تفاعالت التخمر الكحولي"},"a":"ج"},
+  {"n":51,"s":"البناء الضوئي","q":"إذا كان الناتج النهائي لحلقة كالفن هو 4 جزيئات G3P فأي العبارات التالية صحيح؟","o":{"أ":"تم استهالك 6 جزيئات من NADPH","ب":"عدد جزيئات الغلوكوز الممكن تصنيعها هو 2","ج":"تم انتاج 27 جزئ من ATP","د":"تم تثبيت 6 جزيئات CO2"},"a":"ب"},
+  {"n":52,"s":"البناء الضوئي","q":"ما الجزء المسئول عن إعادة تنشيط اإللكترونات التي استنفدت طاقتها في المسار الحلقي والالحلقي؟","o":{"أ":"جزيئا الكلوروفيل a في مركز تفاعل النظام الضوئي الثاني","ب":"الجزيئات الصبغة في النظام الضوئي الثاني","ج":"سلسلة نقل اإللكترون","د":"الجزيئات الصبغية في النظام الضوئي األول"},"a":"د"},
+  {"n":53,"s":"البناء الضوئي","q":"العنصر المهم في الفسفرة التأكسدية هو؟","o":{"أ":"الحديد","ب":"الفسفور","ج":"األلمونيوم","د":"الصوديوم"},"a":"أ"},
+  {"n":54,"s":"البناء الضوئي","q":"أحد األتية قادرة على إطالق الكترونات منشطة:","o":{"أ":"جزيئين كلوروفيل أ","ب":"مستقبل الكتروني أولي","ج":"جزيئين كلوروفيل b","د":"جزيئا الكلوروفيل a"},"a":"أ"},
+  {"n":55,"s":"البناء الضوئي","q":"من مميزات المسار اإللكتروني الحلقي في التفاعالت الضوئية ما عدا:","o":{"أ":"يشارك النظام الضوئي األول وينتج ATP فقط","ب":"يشارك النظام الضوئي األول وينتج ATP","ج":"ال يتم تعويض اإللكترونات وال يوجد مستقبل لإللكترونات األخير","د":"ال يتم تعويض اإللكترونات وينتج ATP فقط"},"a":"ج"},
+  {"n":56,"s":"البناء الضوئي","q":"إذا نتجت 6 جزيئات جلوكوز في حلقة كالفن فأي الجمل صحيحة:","o":{"أ":"استهالك 72 جزيء من G3P تستخدم إلنتاج رايبولوز ثنائي الفوسفات","ب":"نتجت 60 جزي G3P كلي","ج":"72 جزي G3P تستخدم إلنتاج رايبولوز ثنائي الفوسفات","د":"يلزم للعملية 36 جزيء رايبولوز ثنائي الفوسفات"},"a":"ج"},
+  {"n":57,"s":"البناء الضوئي","q":"أي التالية تعتبر صحيحة في مسار التفاعالت الالضوئي في عملية البناء الضوئي على الترتيب؟","o":{"أ":"تثبيت الكربون - اعادة تصنيع مستقبل الرابطون - االختزال","ب":"االختزال - تثبيت الكربون - اعادة تصنيع مستقبل الرابطون - RUBP","ج":"االختزال - اعادة تصنيع مستقبل الرابطون - تثبيت الكربون - RUBP","د":"تثبيت الكربون - االختزال - اعادة تصنيع مستقبل الرابطون - RUBP"},"a":"د"},
+  {"n":58,"s":"البناء الضوئي","q":"من عدم مظاهر التكامل بين عمليتي البناء الضوئي والتنفس؟ يكون","o":{"أ":"نواتج البناء الضوئي متفاعالت للتنفس ونواتج التنفس متفاعالت للبناء الضوئي","ب":"يتم في كليهما تكوين ATP","ج":"وجود NAD+ انزيم مختزل في عملية التنفس و NADP+ انزيم مختزل في عملية البناء الضوئي","د":"يستخدم كل منهما سالسل نقل تسمى سيتوكرومات"},"a":"ب"},
+  {"n":59,"s":"البناء الضوئي","q":"على أي من األتية تؤثر مادة DNP والتي كانت تعطى للمرضى الذين يعانون من بدانة مفرطة؟","o":{"أ":"تحلل جزئيات الماء","ب":"تدفق البروتونات","ج":"DNA","د":"NADH"},"a":"ب"},
+  {"n":60,"s":"التنفس الخلوي","q":"أي من مراحل التنفس الخلوي الهوائي تنتج 4 جزيئات ثاني أكسيد الكربون لكل 2 جزيء جلوكوز؟","o":{"أ":"حلقة كربس","ب":"التحول إلى استيل مرافق األنزيم أ","ج":"التحول الى استيل مرافق األنزيم أ وحلقة كربس","د":"التحلل الغاليكولي"},"a":"ج"},
+  {"n":61,"s":"التنفس الخلوي","q":"توجد بروتينات في سلسلة نقل اإللكترون تعمل كمضخات للبروتونات، حيث تقوم بضخها من:","o":{"أ":"الحيز بين الغشائي إلى حشوة الميتوكندريا","ب":"السيتوسول إلى حشوة الميتوكندريا","ج":"حشوة الميتوكندريا إلى الحيز بين الغشائي","د":"حشوة الميتوكندريا إلى السيتوسول"},"a":"ج"},
+  {"n":62,"s":"التنفس الخلوي","q":"ينتج معظم جزيئات ATP في عملية التنفس الخلوي في مرحلة:","o":{"أ":"التحلل الغاليكولي","ب":"حلقة كربس","ج":"سلسلة نقل اإللكترون","د":"تكون أستيل مرافق االنزيم"},"a":"ج"},
+  {"n":63,"s":"التنفس الخلوي","q":"تشير الجملة مستقبل اإللكترونات النهائي (SO4)-2 إلى:","o":{"أ":"قيام بكتيريا الكزاز بعملية التخمر اللبني","ب":"قيام بكتيريا الكزاز بعملية تنفس هوائي","ج":"قيام بكتيريا الكزاز بعملية تخمر كحولي","د":"قيام بكتيريا الكزاز بعملية التنفس الالهوائي"},"a":"د"},
+  {"n":64,"s":"التنفس الخلوي","q":"أي مراحل التنفس الخلوي األتية ينتج CO2؟","o":{"أ":"تحلل غاليكولي وحلقة كربس","ب":"تحلل غاليكولي وسلسلة نقل اإللكترون","ج":"تحول البيروفيت الى أستل مرافق األنزيم وحلقة كربس","د":"حلقة كربس وسلسلة نقل اإللكترون"},"a":"ج"},
+  {"n":65,"s":"التنفس الخلوي","q":"ما اسم المركب الذي يتحد مع أستيل مرافق األنزيم – أ – في حلقة كربس؟","o":{"أ":"ستريت","ب":"أوكسالواستيت","ج":"ثاني اكسيد الكربون","د":"رايبولوز ثنائي الفوسفات"},"a":"ب"},
+  {"n":66,"s":"التنفس الخلوي","q":"في أي جزء من الخلية تحدث مرحلة تحول البيروفيت إلى أستيل مرافق األنزيم – أ؟","o":{"أ":"حشوة الميتوكندريا","ب":"السيتوسول","ج":"الغشاء الداخلي للميتوكندريا","د":"الستروما"},"a":"أ"},
+  {"n":67,"s":"التنفس الخلوي","q":"ما الجزيء الرابط بين حلقة كربس وكالفن؟","o":{"أ":"األكسجين","ب":"الماء","ج":"ثاني اكسيد الكربون","د":"NADH"},"a":"ج"},
+  {"n":68,"s":"التنفس الخلوي","q":"أي من مراحل التنفس الخلوي ال يتم فيها انتاج ATP بشكل مباشر؟","o":{"أ":"التحلل الغاليكولي","ب":"تحول البيروفيت ألستل مرافق األنزيم (أ)","ج":"حلقة كربس","د":"سلسلة نقل اإللكترون"},"a":"ب"},
+  {"n":69,"s":"التنفس الخلوي","q":"ماذا تسمى عملية تكوين حامالت الطاقة ATP من ADP في التنفس الخلوي؟","o":{"أ":"االختزال التأكسدي","ب":"الفسفرة التأكسدية","ج":"التأكسد واالختزال","د":"الفسفرة االختزالية"},"a":"ب"},
+  {"n":70,"s":"التنفس الخلوي","q":"أي مراحل التنفس الخلوي التي ينتج عنها أول جزيء CO2؟","o":{"أ":"التحلل الغاليكولي","ب":"حلقة كربس","ج":"تحول البيروفيت إلى استيل مرافق األنزيم أ","د":"سلسلة نقل اإللكترون"},"a":"ج"},
+  {"n":71,"s":"التنفس الخلوي","q":"ما مستقبل اإللكترونات األخير في التنفس الهوائي؟","o":{"أ":"NADP+","ب":"ATP","ج":"الماء","د":"األكسجين"},"a":"د"},
+  {"n":72,"s":"التنفس الخلوي","q":"عند تحرر جزيء CO2 من جزئي البيروفيت في غياب االكسجين يتم انتاج مركب ثنائي الكربون هو؟","o":{"أ":"حمض اللبن","ب":"إيثانول","ج":"اسيتالدهايد","د":"حمض البيروفيك"},"a":"ج"},
+  {"n":73,"s":"التنفس الخلوي","q":"تتبع مراحل دخول جزيء البيروفيت من السيتوسول إلى حشوة الميتوكندريا؟","o":{"أ":"إنتاج CO2, NADH, أستيل مرافق االنزيم أ","ب":"إنتاج أستيل مرافق اإلنزيم أ ــــ إنطالق CO2","ج":"إنطالق CO2, إنتاج NADH, أستيل مرافق االنزيم أ","د":"إنتاج استيل مرافق األنزيم أ – إنتاج NADH"},"a":"ج"},
+  {"n":74,"s":"التنفس الخلوي","q":"واحدة من العبارات التالية غير صحيحة حول مرحلة التحلل الغاليكولي:","o":{"أ":"ال تطلب وجود األكسجين إلنتاج الطاقة","ب":"تحدث في سيتوسول جميع الخاليا","ج":"عدد جزيئات ATP الناتجة 4","د":"عدد جزيئات NADH الناتجة 2"},"a":"ج"},
+  {"n":75,"s":"التنفس الخلوي","q":"في أي الخطوات األتية يتم فيها بناء ATP في سلسلة نقل اإللكترون؟","o":{"أ":"انتقال البروتونات من الحيز بين الغشائي الى حشوة الميتاكوندريا","ب":"ضخ البروتونات من السيتوسول الى حشوة الميتاكوندريا","ج":"انتقال البروتونات من حشوة الميتاكوندريا الى الحيز بين الغشائي","د":"ضخ البروتونات الى حشوة الميتاكوندريا"},"a":"أ"},
+  {"n":76,"s":"التنفس الخلوي","q":"من مراحل التنفس الخلوي التي يتم فيها انتاج ثاني اكسيد الكربون؟","o":{"أ":"تحويل البيروفيت الى استيل مرافق األنزيم أ وحلقة كربس","ب":"التحلل الغاليكولي وحلقة كربس","ج":"حلقة كربس وسلسلة نقل االلكترون","د":"التحلل الغاليكولي وسلسلة نقل االلكترون"},"a":"أ"},
+  {"n":77,"s":"التنفس الخلوي","q":"اي من العبارات التالية صحيحة عند المقارنة بين عملية التنفس في كل من بكتيريا الكزاز والخميرة؟","o":{"أ":"المستقبل النهائي لإللكترونات في بكتريا الكزاز هو األستلدهايد وللخميرة البيروفيت","ب":"كفاءة الخميرة في إنتاج الطاقة أكثر من بكتريا الكزاز","ج":"عدد مراحل التنفس المستخدمة في الخميرة أكثر من بكتريا الكزاز","د":"يمكن أن تنتج الخميرة طاقتها عند نقص األكسجين، بينما بكتيريا الكزاز عندما تكون في معزل تام عن األكسجين"},"a":"د"},
+  {"n":78,"s":"التنفس الخلوي","q":"في أي مرحلة من مراحل التنفس الخلوي تنتج معظم جزيئات ATP؟","o":{"أ":"التحلل الغاليكولي","ب":"سلسلة نقل اإللكترون","ج":"تكون أستيل مرافق األنزيم","د":"حلقة كربس"},"a":"ب"},
+  {"n":79,"s":"التنفس الخلوي","q":"أين يكون مركب G3P في عملية البناء الضوئي والتنفس الخلوي؟","o":{"أ":"الستروما والسيتوسول","ب":"الغرانا والميتوكندريا","ج":"الستروما والميتوكندريا","د":"الغرانا والسيتوسول"},"a":"أ"},
+  {"n":80,"s":"التنفس الخلوي","q":"ما سبب كفاءة الميتا كندريون في انتاج كمية كبيرة من الطاقة من ATP؟","o":{"أ":"األعراف التي تساعد على وجود الكثير من سالسل نقل اإللكترون","ب":"قدرة الميتاكندريون على التضاعف الذاتي","ج":"وجود RNA و DNA","د":"الستروما الغنية باإلنزيمات"},"a":"أ"}
+];
+const S = {};
+Q.forEach(q => { if (!S[q.s]) S[q.s] = []; S[q.s].push(q); });
+
+let sec = Object.keys(S)[0], list = [], idx = 0, answered = false;
+let correct = 0, wrong = 0, total = 0, mode = 'seq';
+
+function rTabs() {
+  const t = document.getElementById('tabs');
+  t.innerHTML = '';
+  const a = document.createElement('button');
+  a.className = 'tab' + (sec === '__all__' ? ' active' : '');
+  a.innerHTML = `الكل <span class="cnt">${Q.length}</span>`;
+  a.onclick = () => selSec('__all__');
+  t.appendChild(a);
+  Object.entries(S).forEach(([s, qs]) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (sec === s ? ' active' : '');
+    b.innerHTML = `${s} <span class="cnt">${qs.length}</span>`;
+    b.onclick = () => selSec(s);
+    t.appendChild(b);
+  });
+}
+
+function selSec(s) {
+  sec = s; correct = 0; wrong = 0; total = 0;
+  updStats(); rTabs();
+  list = s === '__all__' ? [...Q] : [...S[s]];
+  if (mode === 'rnd') shuf(list);
+  idx = 0;
+  document.getElementById('scoreScreen').classList.remove('show');
+  document.getElementById('app').style.display = 'block';
+  renderQ();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnSeq').classList.toggle('active', m === 'seq');
+  document.getElementById('btnRnd').classList.toggle('active', m === 'rnd');
+  if (m === 'rnd') shuf(list);
+  idx = 0; renderQ();
+}
+
+function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+
+function renderQ() {
+  if (idx >= list.length) { showScore(); return; }
+  const q = list[idx]; answered = false;
+  document.getElementById('result').className = 'result';
+  document.getElementById('nextMain').classList.remove('show');
+  document.getElementById('qNum').textContent = q.n;
+  document.getElementById('qTag').textContent = q.s;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qCounter').textContent = `السؤال ${idx + 1} من ${list.length}`;
+  const pct = Math.round((idx / list.length) * 100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = `${idx} / ${list.length}`;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('prevBtn').disabled = idx === 0;
+  const g = document.getElementById('options');
+  g.innerHTML = '';
+  ['أ','ب','ج','د'].forEach(l => {
+    if (!q.o[l]) return;
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="opt-letter">${l}</span><span class="opt-text">${q.o[l]}</span>`;
+    b.onclick = () => selAns(b, l, q);
+    g.appendChild(b);
+  });
+}
+
+function selAns(btn, letter, q) {
+  if (answered) return;
+  answered = true; total++;
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const isC = letter === q.a;
+  if (isC) { correct++; btn.classList.add('correct'); }
+  else { wrong++; btn.classList.add('wrong'); document.querySelectorAll('.opt').forEach(b => { if (b.querySelector('.opt-letter').textContent === q.a) b.classList.add('correct'); }); }
+  const r = document.getElementById('result');
+  r.className = 'result ' + (isC ? 'show-c' : 'show-w');
+  document.getElementById('rIcon').textContent = isC ? '✅' : '❌';
+  document.getElementById('rTitle').textContent = isC ? 'إجابة صحيحة!' : `إجابة خاطئة · الصحيح: ${q.a}`;
+  document.getElementById('rExpl').textContent = isC ? 'أحسنت! استمر.' : 'راجع هذا السؤال لاحقاً.';
+  updStats();
+  document.getElementById('nextMain').classList.add('show');
+}
+
+function updStats() {
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sCorrect').textContent = correct;
+  document.getElementById('sWrong').textContent = wrong;
+  document.getElementById('sPct').textContent = total > 0 ? Math.round((correct / total) * 100) + '%' : '0%';
+}
+
+function nextQ() { idx++; renderQ(); }
+function prevQ() { if (idx > 0) { idx--; renderQ(); } }
+function skipQ() { idx++; if (idx >= list.length) showScore(); else renderQ(); }
+
+function showScore() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('scoreScreen').classList.add('show');
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('scoreBig').innerHTML = `${correct}<span>/${total}</span>`;
+  let m = pct >= 90 ? '🌟 ممتاز! أداء رائع!' : pct >= 75 ? '👏 جيد جداً!' : pct >= 60 ? '💪 جيد!' : '📚 راجع أكثر!';
+  document.getElementById('scoreMsg').textContent = `${m} · النسبة: ${pct}%`;
+}
+
+function restart() {
+  correct = 0; wrong = 0; total = 0; idx = 0;
+  updStats();
+  if (mode === 'rnd') shuf(list);
+  document.getElementById('scoreScreen').classList.remove('show');
+  document.getElementById('app').style.display = 'block';
+  renderQ();
+}
+
+rTabs(); selSec(Object.keys(S)[0]);
+</script>
+</body>
+</html>
